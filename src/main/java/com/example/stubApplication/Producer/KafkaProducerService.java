@@ -1,8 +1,12 @@
 package com.example.stubApplication.Producer;
 
 import com.example.stubApplication.DTO.KafkaMessage;
+import org.springframework.kafka.support.SendResult;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
+
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 
 @Service
 public class KafkaProducerService
@@ -14,8 +18,14 @@ public class KafkaProducerService
         this.kafkaTemplate = kafkaTemplate;
     }
 
-    public void sendMessage(KafkaMessage kafkaMessage)
+    public SendResult<String,KafkaMessage> sendMessage(KafkaMessage kafkaMessage)
     {
-        kafkaTemplate.send("postedmessages",kafkaMessage);
+        try {
+            return kafkaTemplate.send("postedmessages",kafkaMessage).get();
+        }
+        catch (ExecutionException | InterruptedException exeptionKafka)
+        {
+            throw new RuntimeException(exeptionKafka);
+        }
     }
 }
